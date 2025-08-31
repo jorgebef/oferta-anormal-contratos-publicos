@@ -47,7 +47,7 @@ export const GraficaOfertas = ({ ofertas }: { ofertas: Oferta[] }) => {
             />
           }
         />
-        <Bar dataKey="importe" fill="var(--chart-4)" radius={2} />
+        <Bar dataKey="importe" fill="var(--chart-1)" radius={2} />
         {/* <YAxis */}
         {/* 	dataKey="importe" */}
         {/* 	className="**:text-[0.7rem]" */}

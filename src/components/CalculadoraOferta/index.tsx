@@ -38,7 +38,7 @@ export const CalculadoraOferta = () => {
 
   useEffect(() => {
     setAnalizadas(esOfertaAnormal(pbl, ofertas));
-  }, [ofertas]);
+  }, [ofertas, pbl]);
 
   const MEDIA = calcularMedia(ofertas);
 
@@ -145,8 +145,10 @@ export const CalculadoraOferta = () => {
               className={cn(
                 "",
                 importe && {
-                  "bg-red-100 hover:bg-red-50": anormal,
-                  "bg-emerald-100 hover:bg-emerald-50": !anormal,
+                  "bg-orange-200 hover:bg-orange-200/70 dark:bg-orange-900 dark:hover:bg-orange-900/70":
+                    anormal,
+                  "bg-green-200 hover:bg-green-200/70 dark:bg-green-900 dark:hover:bg-green-900/70":
+                    !anormal,
                 },
               )}
             >
