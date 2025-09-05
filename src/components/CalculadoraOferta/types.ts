@@ -1,10 +1,11 @@
 export type Oferta = {
-	id: string;
-	nombre: string;
-	importe: number;
+  id: string;
+  nombre: string;
+  importe: number;
 };
 
 export type Analizada = Oferta & {
-	anormal: boolean;
-	motivo: string;
+  desviacion: number;
+  anormal: boolean;
+  motivo: string;
 };

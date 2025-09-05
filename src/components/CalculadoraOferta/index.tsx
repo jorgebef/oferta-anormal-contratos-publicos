@@ -21,14 +21,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { calcularMedia, esOfertaAnormal, toEUR } from "@/lib/calculos";
+import { esOfertaAnormal, toEUR } from "@/lib/calculos";
 import { cn } from "@/lib/utils";
 
 const GraficaOfertas = React.lazy(async () => ({
-  default: (await import("@/components/CalculadoraOferta/Grafica")).GraficaOfertas,
+  default: (await import("@/components/CalculadoraOferta/Grafica"))
+    .GraficaOfertas,
 }));
 
-const DEFAULT_OFERTA: Oferta = { id: crypto.randomUUID(), nombre: "", importe: 0 };
+const DEFAULT_OFERTA: Oferta = {
+  id: crypto.randomUUID(),
+  nombre: "",
+  importe: 0,
+};
 
 export const CalculadoraOferta = () => {
   const [pbl, setPbl] = useState<number>(0);
@@ -40,8 +45,6 @@ export const CalculadoraOferta = () => {
     setAnalizadas(esOfertaAnormal(pbl, ofertas));
   }, [ofertas, pbl]);
 
-  const MEDIA = calcularMedia(ofertas);
-
   return (
     <section className="container mx-auto grid min-h-fit grid-cols-1 flex-col gap-10 px-4 md:grid-cols-2 md:px-8">
       <div className="flex flex-col gap-8">
@@ -50,14 +53,15 @@ export const CalculadoraOferta = () => {
 
           <div className="flex gap-2">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`pbl-contrato`}>Presupuesto Base de Licitación</Label>
+              <Label htmlFor={`pbl-contrato`}>
+                Presupuesto Base de Licitación
+              </Label>
               <Input
                 id={`pbl-contrato`}
                 placeholder="PBL"
                 type="text"
-                defaultValue={""}
                 onChange={(e) => setPbl(Number(e.target.value))}
-                value={pbl}
+                value={pbl === 0 ? "" : pbl}
               />
             </div>
           </div>
@@ -65,14 +69,17 @@ export const CalculadoraOferta = () => {
 
         <div className="flex flex-col gap-4 self-start">
           <h3 className="self-start font-medium text-xl">
-            Ofertas de {ofertas.length || 1} {ofertas.length > 1 ? "licitadores" : "licitador"}
+            Ofertas de {ofertas.length || 1}{" "}
+            {ofertas.length > 1 ? "licitadores" : "licitador"}
           </h3>
 
           {ofertas.map((oferta, i) => (
             <div key={`licitador-${i}`} className="flex gap-2">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`licitador-${i}-nombre`}>Nombre Licitador {i + 1}</Label>
+                  <Label htmlFor={`licitador-${i}-nombre`}>
+                    Nombre Licitador {i + 1}
+                  </Label>
                   <Input
                     id={`licitador-${i}-nombre`}
                     placeholder="Nombre de licitador"
@@ -87,7 +94,9 @@ export const CalculadoraOferta = () => {
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`licitador-${i}-oferta`}>Oferta licitador {i + 1}</Label>
+                  <Label htmlFor={`licitador-${i}-oferta`}>
+                    Oferta licitador {i + 1}
+                  </Label>
                   <Input
                     id={`licitador-${i}-oferta`}
                     placeholder="Oferta de licitador"
@@ -98,7 +107,7 @@ export const CalculadoraOferta = () => {
                         return [...o];
                       })
                     }
-                    value={oferta?.importe}
+                    value={oferta.importe === 0 ? "" : oferta.importe}
                   />
                 </div>
               </div>
@@ -121,7 +130,9 @@ export const CalculadoraOferta = () => {
           ))}
           <Button
             size="icon"
-            onClick={() => setOfertas((ofertas) => [...ofertas, { ...DEFAULT_OFERTA }])}
+            onClick={() =>
+              setOfertas((ofertas) => [...ofertas, { ...DEFAULT_OFERTA }])
+            }
           >
             <PlusIcon />
           </Button>
@@ -139,47 +150,48 @@ export const CalculadoraOferta = () => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {analizadas.map(({ nombre, importe, anormal, motivo }, i) => (
-            <TableRow
-              key={`oferta-${nombre}-${i}`}
-              className={cn(
-                "",
-                importe && {
-                  "bg-orange-200 hover:bg-orange-200/70 dark:bg-orange-900 dark:hover:bg-orange-900/70":
-                    anormal,
-                  "bg-green-200 hover:bg-green-200/70 dark:bg-green-900 dark:hover:bg-green-900/70":
-                    !anormal,
-                },
-              )}
-            >
-              <TableCell>{nombre || `Licitador ${i + 1}`}</TableCell>
-              <TableCell>{toEUR().format(importe)}</TableCell>
-              <TableCell>
-                {importe && `${Number(((importe - MEDIA) / MEDIA) * 100).toPrecision(4)}%`}
-              </TableCell>
-              <TableCell className="inline-flex items-center gap-[0.5em] font-mono">
-                {importe && anormal ? "Sí" : "No"}
-                <Drawer>
-                  <DrawerTrigger>
-                    <CircleQuestionMarkIcon className="inline size-[1lh]" />
-                  </DrawerTrigger>
-                  <DrawerContent>
-                    <div className="mx-auto px-4 pb-12">
-                      <DrawerHeader>
-                        <DrawerTitle>Motivo de anormalidad</DrawerTitle>
-                        <DrawerDescription>
-                          Aquí explicamos si la oferta es anormal o no
-                        </DrawerDescription>
-                      </DrawerHeader>
-                      <p className="mx-auto w-fit max-w-lg leading-tight">
-                        {anormal ? motivo : "Oferta normal"}
-                      </p>
-                    </div>
-                  </DrawerContent>
-                </Drawer>
-              </TableCell>
-            </TableRow>
-          ))}
+          {analizadas.map(
+            ({ id, nombre, importe, desviacion, anormal, motivo }, i) =>
+              importe > 0 && (
+                <TableRow
+                  key={`oferta-${id}`}
+                  className={cn(
+                    "",
+                    importe && {
+                      "bg-orange-200 hover:bg-orange-200/70 dark:bg-orange-900 dark:hover:bg-orange-900/70":
+                        anormal,
+                      "bg-green-200 hover:bg-green-200/70 dark:bg-green-900 dark:hover:bg-green-900/70":
+                        !anormal,
+                    }
+                  )}
+                >
+                  <TableCell>{nombre || `Licitador ${i + 1}`}</TableCell>
+                  <TableCell>{toEUR().format(importe)}</TableCell>
+                  <TableCell>{`${Number(desviacion * 100).toFixed(2)}%`}</TableCell>
+                  <TableCell className="inline-flex items-center gap-[0.5em] font-mono">
+                    {importe && anormal ? "Sí" : "No"}
+                    <Drawer>
+                      <DrawerTrigger>
+                        <CircleQuestionMarkIcon className="inline size-[1lh]" />
+                      </DrawerTrigger>
+                      <DrawerContent>
+                        <div className="mx-auto px-4 pb-12">
+                          <DrawerHeader>
+                            <DrawerTitle>Motivo de anormalidad</DrawerTitle>
+                            <DrawerDescription>
+                              Aquí explicamos si la oferta es anormal o no
+                            </DrawerDescription>
+                          </DrawerHeader>
+                          <p className="mx-auto w-fit max-w-lg leading-tight">
+                            {anormal ? motivo : "Oferta normal"}
+                          </p>
+                        </div>
+                      </DrawerContent>
+                    </Drawer>
+                  </TableCell>
+                </TableRow>
+              )
+          )}
         </TableBody>
       </Table>
 

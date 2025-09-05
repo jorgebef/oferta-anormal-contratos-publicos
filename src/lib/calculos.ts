@@ -10,22 +10,27 @@ export const toEUR = (opts?: Intl.NumberFormatOptions) =>
   });
 
 export const calcularMedia = (ofertas: Oferta[]) => {
-  const ofertaArr = ofertas.map((o) => o.importe);
-  if (ofertas.length === 1) return ofertas[0].importe;
+  if (ofertas.length <= 1) return ofertas[0].importe;
+  const ofertaArr = ofertas.map((o) => o.importe || 0);
   const suma = ofertaArr.reduce((prev, curr) => prev + curr);
   const media = suma / ofertas.length;
   return media;
 };
 
-export const esOfertaAnormal = (pbl: number, ofertas: Oferta[]): Analizada[] => {
+export const esOfertaAnormal = (
+  pbl: number,
+  ofertas: Oferta[]
+): Analizada[] => {
   const MEDIA = calcularMedia(ofertas);
 
   if (ofertas.length === 1) {
     console.log("1 oferta");
     const res: Analizada[] = ofertas.map((o) => ({
       ...o,
+      desviacion: (o.importe - pbl) / pbl,
       anormal: o.importe < pbl * 0.75,
-      motivo: "Art. 185.3 | Inferior a la media en más de 25 unidades porcentuales",
+      motivo:
+        "Art. 185.3 | Inferior a la media en más de 25 unidades porcentuales",
     }));
     return res;
   }
@@ -35,6 +40,7 @@ export const esOfertaAnormal = (pbl: number, ofertas: Oferta[]): Analizada[] => 
     const mayorOferta = Math.max(...importes);
     const res: Analizada[] = ofertas.map((o) => ({
       ...o,
+      desviacion: (o.importe - mayorOferta) / mayorOferta,
       anormal: o.importe < mayorOferta * 0.8,
       motivo:
         "Art. 185.2: Cuando concurran dos licitadores, la que sea inferior en más de 20 unidades porcentuales a la otra oferta.",
@@ -53,12 +59,14 @@ export const esOfertaAnormal = (pbl: number, ofertas: Oferta[]): Analizada[] => 
     let res: Analizada[];
 
     if (mayorOferta.importe > MEDIA * 1.1) {
-      const ofertasValidas = ofertas.filter(
-        (o) => o.importe !== mayorOferta.importe && o.id !== mayorOferta.id,
-      );
+      const ofertasValidas = ofertas.filter((o) => {
+        if (o.importe !== mayorOferta.importe && o.id !== mayorOferta.id)
+          return o;
+      });
       const nuevaMedia = calcularMedia(ofertasValidas);
       res = ofertas.map((o) => ({
         ...o,
+        desviacion: (o.importe - nuevaMedia) / nuevaMedia,
         anormal: o.importe < nuevaMedia * 0.9 || o.importe < pbl * 0.75,
         motivo:
           "Art. 185.3 | Cuando concurran tres licitadores, las que sean inferiores en más de 10 unidades porcentuales a la media aritmética de las ofertas presentadas. ...",
@@ -66,6 +74,7 @@ export const esOfertaAnormal = (pbl: number, ofertas: Oferta[]): Analizada[] => 
     } else {
       res = ofertas.map((o) => ({
         ...o,
+        desviacion: (o.importe - MEDIA) / MEDIA,
         anormal: o.importe < MEDIA * 0.9 || o.importe < pbl * 0.75,
         motivo:
           "Art. 185.3 | Cuando concurran tres licitadores, las que sean inferiores en más de 10 unidades porcentuales a la media aritmética de las ofertas presentadas. ...",
@@ -79,17 +88,20 @@ export const esOfertaAnormal = (pbl: number, ofertas: Oferta[]): Analizada[] => 
   if (ofertas.length >= 4) {
     const res: Analizada[] = ofertas.map((o) => ({
       ...o,
+      desviacion: (o.importe - MEDIA) / MEDIA,
       anormal: o.importe < MEDIA * 0.8,
-      motivo: "Art. 185.2 | Inferior a la media en más de 25 unidades porcentuales",
+      motivo:
+        "Art. 185.2 | Inferior a la media en más de 25 unidades porcentuales",
     }));
     return res;
   }
 
   return [
     {
-      id: crypto.randomUUID(),
-      nombre: "test",
+      id: "defaultOffer",
+      nombre: "defaultOffer",
       importe: 9999,
+      desviacion: 0,
       anormal: false,
       motivo: "Oferta normal",
     },
